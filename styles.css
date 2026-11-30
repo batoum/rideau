@@ -53,9 +53,9 @@ img {
 /* Dark theme used on Home page */
 body.theme-dark {
   --bg: #0D0C53;
-  --text: #ffffff80;
-  --muted: #ffffff80;
-  --link: #ffffff80;
+  --text: #ffffff90;
+  --muted: #ffffff90;
+  --link: #ffffff90;
   --link-muted: #ffffff80;
   --hairline: rgba(255, 255, 255, 0.12);
 }
@@ -292,7 +292,8 @@ main {
 }
 
 .menu-links a {
-  text-decoration: underline;
+  text-decoration: none;
+   font-size: 28px;
 }
 
 .menu-links a:hover {

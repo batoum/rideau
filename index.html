@@ -3,23 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#F3F5F7">
+  <meta name="theme-color" content="#0D0C53">
   <title>Rideau Partners</title>
   <meta name="description" content="Rideau is a private company operating across financial services, energy, and technology.">
   <link rel="stylesheet" href="/styles.css?v=20261029-20">
   <style>
+    :root {
+      --home-surface: #0d0c53;
+      --panel-surface: #f3f5f7;
+    }
+
     body.rideau-home {
       --home-gutter: clamp(20px, 3.25vw, 56px);
       --home-top: max(clamp(20px, 3vw, 42px), env(safe-area-inset-top));
       --home-right: max(var(--home-gutter), env(safe-area-inset-right));
-      background: #0d0c53;
+      background: var(--home-surface);
       padding: var(--home-top) var(--home-right)
         max(clamp(24px, 4vw, 64px), env(safe-area-inset-bottom))
         max(var(--home-gutter), env(safe-area-inset-left));
     }
 
     .rideau-home.theme-dark .background-video {
-      background-color: #0d0c53;
+      background-color: var(--home-surface);
     }
 
     .rideau-home::after {
@@ -122,12 +127,22 @@
       }
     }
 
-    html:has(.home-panel[open]) {
+    html.panel-open {
       overflow: hidden;
     }
 
+    html.panel-open,
+    .panel-open body.rideau-home {
+      background: var(--panel-surface);
+    }
+
+    .panel-open .rideau-home .background-video,
+    .panel-open .rideau-home::after {
+      visibility: hidden;
+    }
+
     .home-panel {
-      --bg: #f3f5f7;
+      --bg: var(--panel-surface);
       --text: #005cae;
       --muted: #005cae70;
       --link: #005cae;
@@ -154,7 +169,7 @@
     }
 
     .home-panel::backdrop {
-      background: transparent;
+      background: var(--panel-surface);
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -423,7 +438,7 @@
       <details class="services__client">
         <summary>Property Owners<span class="services__indicator" aria-hidden="true"></span></summary>
         <div class="services__body">
-          <p>We help property owners upgrade energy infrastructure, supply power to tenants and develop generation and storage projects across buildings, estates and land.</p>
+          <p>We help property owners add energy infrastructure, supply power to tenants and develop generation and storage projects across buildings, estates and land.</p>
         </div>
       </details>
 
@@ -537,6 +552,8 @@
     const panels = new Map(
       Array.from(document.querySelectorAll('.home-panel'), panel => [panel.id.slice(6), panel])
     );
+    const pageRoot = document.documentElement;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
     let activePanel;
 
     function syncPanel() {
@@ -546,6 +563,10 @@
       if (activePanel) activePanel.close();
       activePanel = next;
       if (activePanel) activePanel.showModal();
+
+      pageRoot.classList.toggle('panel-open', Boolean(activePanel));
+      const surface = activePanel ? '--panel-surface' : '--home-surface';
+      themeColor.content = getComputedStyle(pageRoot).getPropertyValue(surface).trim();
     }
 
     function dismissPanel() {

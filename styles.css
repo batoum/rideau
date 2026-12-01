@@ -3,6 +3,8 @@
    ========================================================= */
 
 /* ---------- Reset / global safety ---------- */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap");
 *,
 *::before,
 *::after {
@@ -16,6 +18,7 @@ body {
   overflow-x: hidden;
   margin: 0;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
 }
 
 img {
@@ -34,7 +37,7 @@ img {
   --link-muted: #005CAE70;
   --hairline: rgba(0, 0, 0, 0.08);
 
-  --font: sans-serif;
+  --font: "Inter", Helvetica, sans-serif;
 
   --base-font-size: 14px;
   --base-line-height: 1.4;
@@ -56,7 +59,7 @@ body.theme-dark {
   --text: #ffffff90;
   --muted: #ffffff90;
   --link: #ffffff90;
-  --link-muted: #ffffff80;
+  --link-muted: #ffffff90;
   --hairline: rgba(255, 255, 255, 0.12);
 }
 
@@ -293,7 +296,7 @@ main {
 
 .menu-links a {
   text-decoration: none;
-   font-size: 28px;
+  font-size: 24px;
 }
 
 .menu-links a:hover {
@@ -408,14 +411,14 @@ body.theme-dark.menu-open > .wrapper-b {
     padding: var(--pad-mobile);
   }
 
+  main {
+    font-size: 15px;
+  }
+
   .wrapper-c,
   .wrapper-c.is-50 {
     width: 100%;
     max-width: 100%;
-  }
-
-   main {
-    font-size: 15px;
   }
 
   /* Hide separate pre-footer nav on mobile */

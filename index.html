@@ -7,9 +7,368 @@
   <title>Rideau Partners</title>
   <meta name="description" content="Rideau is a private company operating across financial services, energy, and technology.">
   <link rel="stylesheet" href="/styles.css?v=20261029-20">
+  <style>
+    body.rideau-home {
+      --home-gutter: clamp(20px, 3.25vw, 56px);
+      --home-top: max(clamp(20px, 3vw, 42px), env(safe-area-inset-top));
+      --home-right: max(var(--home-gutter), env(safe-area-inset-right));
+      background: #0d0c53;
+      padding: var(--home-top) var(--home-right)
+        max(clamp(24px, 4vw, 64px), env(safe-area-inset-bottom))
+        max(var(--home-gutter), env(safe-area-inset-left));
+    }
+
+    .rideau-home.theme-dark .background-video {
+      background-color: #0d0c53;
+    }
+
+    .rideau-home::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: rgb(0 0 0 / 40%);
+      pointer-events: none;
+    }
+
+    .home-header {
+      justify-content: space-between;
+      gap: 1.25rem;
+      min-height: 44px;
+    }
+
+    .home-logo {
+      display: block;
+      width: clamp(8.5rem, 15vw, 12rem);
+    }
+
+    .home-nav {
+      display: flex;
+      gap: clamp(1.25rem, 2.5vw, 2.5rem);
+    }
+
+    .home-nav a {
+      color: rgb(255 255 255 / 50%);
+      font-size: clamp(0.95rem, 1.15vw, 1.1rem);
+      text-decoration: none;
+      transition: color 200ms;
+      white-space: nowrap;
+    }
+
+    .home-nav a:hover,
+    .home-nav a:focus-visible {
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .home-intro {
+      display: grid;
+      grid-template-columns: minmax(0, min(62%, 56rem)) auto;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1.5rem 3rem;
+      width: 100%;
+      padding-top: clamp(5rem, 16vh, 12rem);
+      text-align: left;
+      color: rgb(255 255 255 / 80%);
+    }
+
+    .home-intro p {
+      margin: 0;
+    }
+
+    .home-intro__copy {
+      font-size: clamp(1.15rem, 1.55vw, 1.6rem);
+      line-height: 1.5;
+    }
+
+    .home-intro__location {
+      text-align: right;
+      white-space: nowrap;
+      font-size: clamp(1rem, 1.2vw, 1.2rem);
+    }
+
+    .home-intro__clock {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 1.08em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 40rem) {
+      body.rideau-home {
+        --home-top: max(32px, env(safe-area-inset-top));
+        padding-bottom: max(36px, env(safe-area-inset-bottom));
+      }
+
+      .home-header {
+        align-items: flex-start;
+      }
+
+      .home-nav {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.75rem;
+        margin-top: 5px;
+      }
+
+      .home-intro {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+      }
+
+      .home-intro__location {
+        display: none;
+      }
+    }
+
+    html:has(.home-panel[open]) {
+      overflow: hidden;
+    }
+
+    .home-panel {
+      --bg: #f3f5f7;
+      --text: #005cae;
+      --muted: #005cae70;
+      --link: #005cae;
+      --hairline: rgb(0 0 0 / 8%);
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      border: 0;
+      padding: var(--pad-desktop);
+      overflow: auto;
+      overscroll-behavior: contain;
+      background: var(--bg);
+      color: var(--text);
+      text-align: center;
+    }
+
+    .home-panel[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .home-panel::backdrop {
+      background: transparent;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .home-panel[open] {
+        animation: page-fade-in 180ms ease-out;
+      }
+    }
+
+    .home-panel__header {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      min-height: 1.25rem;
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    .home-panel__header:focus {
+      outline: none;
+    }
+
+    .home-panel__close {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .home-panel__close::before,
+    .home-panel__close::after {
+      content: "";
+      grid-area: 1 / 1;
+      width: 21px;
+      height: 1px;
+      background: currentColor;
+      transform: rotate(45deg);
+    }
+
+    .home-panel__close::after {
+      transform: rotate(-45deg);
+    }
+
+    .home-panel__close:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    .home-panel__body {
+      display: grid;
+      flex: 1 0 auto;
+      place-items: center;
+      padding-block: 1.25rem 2.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .home-panel {
+        padding: var(--pad-mobile);
+      }
+
+      .home-panel__body {
+        font-size: 15px;
+      }
+    }
+
+    @media (max-width: 44rem) {
+      .home-panel .services {
+        margin-block: 0;
+      }
+    }
+
+    .services {
+      width: min(100%, 42rem);
+      margin-block: clamp(2.5rem, 7vw, 5rem);
+      line-height: 1.6;
+    }
+
+    .services__heading {
+      margin: 0 0 2rem;
+      font-size: inherit;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .services__clients {
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+    }
+
+    .services__client {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .services__client summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 48px;
+      padding-block: 0.6rem;
+      list-style: none;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .services__client summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .services__client summary:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    .services__indicator {
+      display: grid;
+      flex: 0 0 1rem;
+      place-items: center;
+    }
+
+    .services__indicator::before,
+    .services__indicator::after {
+      content: "";
+      grid-area: 1 / 1;
+      width: 0.75rem;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .services__indicator::after {
+      transform: rotate(90deg);
+    }
+
+    .services__client[open] .services__indicator::after {
+      display: none;
+    }
+
+    .services__client p {
+      margin: 0;
+      padding: 0 1.75rem 1rem 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+        .services__client::details-content {
+          display: grid;
+          grid-template-rows: 0fr;
+          transition: grid-template-rows 550ms ease-in-out, content-visibility 550ms allow-discrete;
+        }
+
+        .services__client[open]::details-content {
+          grid-template-rows: 1fr;
+        }
+
+        .services__body {
+          min-height: 0;
+          overflow: hidden;
+        }
+      }
+    }
+
+    .projects {
+      width: min(100%, 72rem);
+      margin-block: 3rem;
+      text-align: left;
+    }
+
+    .projects__intro {
+      max-width: 42rem;
+      margin: 0 auto 1.5rem;
+      text-align: center;
+    }
+
+    .projects__list {
+      margin: 0;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .projects__row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: baseline;
+      gap: clamp(0.65rem, 3vw, 1.5rem);
+      padding-block: 0.9rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .projects__type {
+      font-size: 0.875rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .projects__size {
+      margin: 0;
+      color: var(--muted);
+      text-align: right;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+  </style>
 </head>
 
-<body class="theme-dark">
+<body class="theme-dark rideau-home">
 
   <video id="backgroundVideo" class="background-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
     <source id="backgroundVideoSource" src="/videos/background.mp4" type="video/mp4">
@@ -25,113 +384,203 @@
   </script>
 
   <!-- TOP -->
-  <header class="wrapper">
-    <span id="datetime"></span>
+  <header class="wrapper home-header">
+    <a class="home-logo" href="/">
+      <img src="https://raw.githubusercontent.com/batoum/rideau/main/logo.png" alt="Rideau Partners home" width="200">
+    </a>
+    <nav class="home-nav" aria-label="Main navigation">
+      <a href="/info/" data-panel="what-we-do">What We Do</a>
+      <a href="/projects/" data-panel="projects">Projects</a>
+      <a href="/contact" data-panel="contact">Contact</a>
+    </nav>
   </header>
 
-  <!-- MIDDLE (LOGO LINK FIXED) -->
-  <main>
-      <img
-        src="https://raw.githubusercontent.com/batoum/rideau/main/logo.png"
-        alt="logo"
-        width="200"
-      >
+  <main class="home-intro" aria-label="About Rideau Partners">
+    <p class="home-intro__copy">Rideau Partners works with leading businesses, partners and investors to deliver solutions enabling the energy transition. The senior team and advisors collectively bring over 70 years of experience across energy, infrastructure and capital markets.</p>
+    <p class="home-intro__location">
+      London, UK
+      <span class="home-intro__clock" id="datetime"></span>
+    </p>
   </main>
 
- <div class="pre-footer">
-   <a href="#" onclick="openMenu(); return false;">Info</a>
-</div>
-  
-  
-  <!-- BOTTOM -->
-  <footer class="wrapper-b">
+  <dialog class="home-panel" id="panel-what-we-do" aria-label="What We Do">
+    <header class="home-panel__header" tabindex="-1" autofocus>
+      <span data-panel-clock></span>
+      <button class="home-panel__close" type="button" aria-label="Close What We Do"></button>
+    </header>
+    <div class="home-panel__body">
+      <section class="services" aria-labelledby="servicesHeading">
+    <h1 class="services__heading" id="servicesHeading">What We Do</h1>
 
-    <span class="desktop-only col-left">
-      London, UK
-    </span>
+    <div class="services__clients">
+      <details class="services__client">
+        <summary>Businesses<span class="services__indicator" aria-hidden="true"></span></summary>
+        <div class="services__body">
+          <p>We help businesses manage energy costs and improve resilience through energy procurement, generation, storage, low-carbon heat and EV charging.</p>
+        </div>
+      </details>
 
-    <span class="desktop-only col-center">
-      Rideau Partners
-    </span>
+      <details class="services__client">
+        <summary>Property Owners<span class="services__indicator" aria-hidden="true"></span></summary>
+        <div class="services__body">
+          <p>We help property owners upgrade energy infrastructure, supply power to tenants and develop generation and storage projects across buildings, estates and land.</p>
+        </div>
+      </details>
 
-    <span class="desktop-only col-right">
-      <a href="mailto:information@rideaupartners.com">
-        information@rideaupartners.com
-      </a>
-    </span>
-
-    <span class="mobile-only">
-      Rideau Partners<br>
-      <a href="#" onclick="openMenu(); return false;">Info</a>
-    </span>
-
-  </footer>
-  
-  <!-- FULL PAGE MENU OVERLAY -->
-<div class="full-overlay" id="menuOverlay" aria-hidden="true">
-
-  <div class="overlay-main">
-    <div class="overlay-content">
-
-      <div class="menu-links">
-        <a href="/">Home</a><br><br>
-        <a href="/info">About</a><br><br>
-        <a href="/contact">Contact</a>
-      </div>
-
+      <details class="services__client">
+        <summary>Investors<span class="services__indicator" aria-hidden="true"></span></summary>
+        <div class="services__body">
+          <p>We originate energy infrastructure investments, assess project economics and help structure offtake, financing and partnerships.</p>
+        </div>
+      </details>
     </div>
+  </section>
+    </div>
+  </dialog>
+
+  <dialog class="home-panel" id="panel-projects" aria-label="Projects">
+    <header class="home-panel__header" tabindex="-1" autofocus>
+      <span data-panel-clock></span>
+      <button class="home-panel__close" type="button" aria-label="Close Projects"></button>
+    </header>
+    <div class="home-panel__body">
+      <section class="projects" aria-label="Projects">
+    <p class="projects__intro">Selected project experience</p><br>
+    <dl class="projects__list">
+      <div class="projects__row">
+        <dt class="projects__type">Manufacturer (multi-site)</dt>
+        <dd class="projects__size">15&nbsp;MWp solar</dd>
+      </div>
+      <div class="projects__row">
+        <dt class="projects__type">Research campus</dt>
+        <dd class="projects__size">1.8&nbsp;MWp solar</dd>
+      </div>
+      <div class="projects__row">
+        <dt class="projects__type">Local government</dt>
+        <dd class="projects__size">6.3&nbsp;MWp solar / 20 MWh BESS</dd>
+      </div>
+      <div class="projects__row">
+        <dt class="projects__type">Manufacturer</dt>
+        <dd class="projects__size">2.4&nbsp;MWp solar</dd>
+      </div>
+      <div class="projects__row">
+        <dt class="projects__type">Shopping centre</dt>
+        <dd class="projects__size">630&nbsp;kWp solar</dd>
+      </div>
+    </dl>
+  </section>
+    </div>
+  </dialog>
+
+  <dialog class="home-panel" id="panel-contact" aria-label="Contact">
+    <header class="home-panel__header" tabindex="-1" autofocus>
+      <span data-panel-clock></span>
+      <button class="home-panel__close" type="button" aria-label="Close Contact"></button>
+    </header>
+    <div class="home-panel__body">
+      <section>
+<div class="wrapper-c is-centered">
+  
+    <div class="about-text">
+      <a href="tel:+442031431258">
+      +44 (0) 20 3143 1258</a><br><br>
+      
+      <a href="mailto:information@rideaupartners.com" target="_blank">
+        INFORMATION@RIDEAUPARTNERS.COM
+      </a><br><br>
+      
+      <a href="https://maps.app.goo.gl/NtU9vSmeJNz5qm3B6" target="_blank">
+        3RD FLOOR<br>
+        45 ALBEMARLE STREET<br>
+      LONDON W1S 4JL
+      </a>
+      
+    </div>
+    
+    
+
   </div>
+</section>
+    </div>
+  </dialog>
 
-  <footer>
-    <div class="overlay-close" onclick="closeMenu()">Close</div>
-</footer>
-  
-</div>
-
-  <!-- MENU SCRIPT -->
   <script>
-  function openMenu() {
-    const overlay = document.getElementById('menuOverlay');
-    overlay.style.display = 'flex';
-    overlay.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('menu-open');
-    document.body.style.overflow = 'hidden';
-  }
+    const londonClock = document.getElementById('datetime');
+    const londonTimeFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/London',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    });
+    const dateFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/London',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+    const panelClocks = document.querySelectorAll('[data-panel-clock]');
 
-  function closeMenu() {
-    const overlay = document.getElementById('menuOverlay');
-    overlay.style.display = 'none';
-    overlay.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('menu-open');
-    document.body.style.overflow = '';
-  }
-</script>
-  
-  <!-- TIME SCRIPT -->
-  <script>
-    function updateDateTime() {
+    function updateLondonTime() {
       const now = new Date();
-
-      const date = now.toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
-
-      const time = now.toLocaleTimeString('en-GB', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-
-      document.getElementById('datetime').innerHTML =
-        time + '&nbsp; &#183; &nbsp;' + date;
+      const time = londonTimeFormat.format(now);
+      londonClock.textContent = time;
+      for (const clock of panelClocks) {
+        clock.textContent = time + ' · ' + dateFormat.format(now);
+      }
     }
 
-    updateDateTime();
-    setInterval(updateDateTime, 1000);
+    updateLondonTime();
+    setInterval(updateLondonTime, 1000);
   </script>
+  <script>
+    const panels = new Map(
+      Array.from(document.querySelectorAll('.home-panel'), panel => [panel.id.slice(6), panel])
+    );
+    let activePanel;
 
-  <script src="/transitions.js?v=20261029-7"></script>
+    function syncPanel() {
+      const next = panels.get(location.hash.slice(1));
+      if (next === activePanel) return;
+
+      if (activePanel) activePanel.close();
+      activePanel = next;
+      if (activePanel) activePanel.showModal();
+    }
+
+    function dismissPanel() {
+      if (history.state?.rideauPanel) {
+        history.back();
+      } else {
+        history.replaceState(history.state, '', location.pathname + location.search);
+        syncPanel();
+      }
+    }
+
+    if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+      for (const link of document.querySelectorAll('.home-nav [data-panel]')) {
+        link.addEventListener('click', event => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+              event.shiftKey || event.altKey) return;
+
+          event.preventDefault();
+          history.pushState({ rideauPanel: true }, '', '#' + link.dataset.panel);
+          syncPanel();
+        });
+      }
+
+      for (const panel of panels.values()) {
+        panel.querySelector('.home-panel__close').addEventListener('click', dismissPanel);
+        panel.addEventListener('cancel', event => {
+          event.preventDefault();
+          dismissPanel();
+        });
+      }
+
+      window.addEventListener('popstate', syncPanel);
+      window.addEventListener('hashchange', syncPanel);
+      syncPanel();
+    }
+  </script>
 </body>
 </html>

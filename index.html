@@ -249,6 +249,62 @@
       }
     }
 
+    .contact-legal {
+      max-width: 46rem;
+      margin-inline: auto;
+      flex-shrink: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (min-width: 901px) {
+      .contact-legal {
+        max-width: 400px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .contact-legal {
+        font-size: 14px;
+      }
+    }
+
+    .contact-legal p {
+      margin: 0 0 0.35rem;
+    }
+
+    .contact-legal a,
+    .privacy-notice a {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+
+    .contact-legal a {
+      color: inherit;
+    }
+
+    .privacy-notice {
+      width: min(100%, 42rem);
+      margin-inline: auto;
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .privacy-notice h1 {
+      font-size: 1.4rem;
+      font-weight: 400;
+    }
+
+    .privacy-notice h2 {
+      margin-block: 1.5rem 0.4rem;
+      font-size: 1rem;
+    }
+
+    .privacy-notice p,
+    .privacy-notice ul {
+      margin-block: 0 0.75rem;
+    }
+
     .services {
       width: min(100%, 42rem);
       margin-block: clamp(2.5rem, 7vw, 5rem);
@@ -517,6 +573,49 @@
   </div>
 </section>
     </div>
+    <footer class="contact-legal">
+      <p>© <span id="copyright-year">2026</span> Rideau Limited. All rights reserved.</p>
+      <p>Rideau Partners is a trading name of Rideau Limited, registered in England and Wales (company no. 14648870).</p>
+      <a href="#privacy" data-panel="privacy">Privacy Policy</a>
+    </footer>
+  </dialog>
+
+  <dialog class="home-panel" id="panel-privacy" aria-labelledby="privacy-heading">
+    <header class="home-panel__header" tabindex="-1" autofocus>
+      <span data-panel-clock></span>
+      <button class="home-panel__close" type="button" aria-label="Close Privacy Policy"></button>
+    </header>
+    <div class="home-panel__body">
+      <article class="privacy-notice">
+        <h1 id="privacy-heading">Privacy Policy</h1>
+        <p>Last updated 2 December 2026</p>
+        <p>This notice explains how we handle personal information when you visit this website or contact us about our services.</p>
+
+        <h2>Who we are</h2>
+        <p>Rideau Limited, trading as Rideau Partners, is the controller. Our registered office is 45 Albemarle Street, 3rd Floor, London, England, W1S 4JL. Contact us at <a href="mailto:information@rideaupartners.com">information@rideaupartners.com</a> about this notice or to exercise your rights.</p>
+
+        <h2>What we collect and why</h2>
+        <ul>
+          <li><strong>Enquiries and correspondence.</strong> When you contact us, we use the name, contact details, organisation and other information you choose to provide to respond and manage the relationship. Our lawful basis is our legitimate interest in handling enquiries and running our business. If you ask us to take steps before entering a contract with you, or if we need the information to fulfil a contract with you, we rely on that contractual basis.</li>
+          <li><strong>Website operation and security.</strong> When your browser requests a page or resource, the service delivering it receives technical information such as your IP address and browser details. Our legitimate interest is to deliver the site, troubleshoot faults and protect it from misuse. The site requests its logo from GitHub’s content delivery service. The map link opens Google Maps, where Google’s privacy policy applies.</li>
+          <li><strong>Legal obligations.</strong> We use or disclose information when required to comply with applicable law.</li>
+        </ul>
+        <p>Providing information when you make an enquiry is voluntary. We may be unable to respond or provide a service if you omit information we need. We do not make solely automated decisions through this website that have legal or similarly significant effects on you.</p>
+
+        <h2>Who may receive your information</h2>
+        <p>Our website hosting, email and IT providers may process information to supply their services. Where necessary, we may share relevant information with professional advisers or with regulators, courts and public authorities where the law requires it.</p>
+
+        <h2>International transfers</h2>
+        <p>Some service providers may process personal information outside the UK or European Economic Area. Where we make a restricted transfer, we use an applicable adequacy decision or appropriate safeguards, such as approved contractual clauses. You can contact us for details of any relevant transfer and to request a copy of the applicable safeguards.</p>
+
+        <h2>How long we keep it</h2>
+        <p>We keep enquiry information for as long as needed to respond and manage any follow-up or resulting relationship. We may keep relevant records longer where required by law or needed to resolve a dispute. Technical records are retained for as long as needed to operate, secure or troubleshoot the website, subject to legal requirements.</p>
+
+        <h2>Your rights</h2>
+        <p>Depending on the circumstances, you can ask for access to, correction or deletion of your personal information, restriction of its use, or a portable copy. You can object to processing based on legitimate interests and to direct marketing. Where we rely on consent, you can withdraw it at any time. Withdrawal does not affect earlier lawful processing.</p>
+        <p>You can complain to the <a href="https://ico.org.uk/make-a-complaint/">UK Information Commissioner’s Office</a>. Where the EU GDPR applies, you can also complain to the supervisory authority in the EU country where you usually live, work, or where the alleged infringement occurred.</p>
+      </article>
+    </div>
   </dialog>
 
   <script>
@@ -534,12 +633,18 @@
       month: '2-digit',
       year: 'numeric'
     });
+    const copyrightYear = document.getElementById('copyright-year');
+    const yearFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/London',
+      year: 'numeric'
+    });
     const panelClocks = document.querySelectorAll('[data-panel-clock]');
 
     function updateLondonTime() {
       const now = new Date();
       const time = londonTimeFormat.format(now);
       londonClock.textContent = time;
+      copyrightYear.textContent = yearFormat.format(now);
       for (const clock of panelClocks) {
         clock.textContent = time + ' · ' + dateFormat.format(now);
       }
@@ -579,7 +684,7 @@
     }
 
     if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
-      for (const link of document.querySelectorAll('.home-nav [data-panel]')) {
+      for (const link of document.querySelectorAll('[data-panel]')) {
         link.addEventListener('click', event => {
           if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
               event.shiftKey || event.altKey) return;

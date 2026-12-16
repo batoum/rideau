@@ -390,11 +390,13 @@
         .services__client::details-content {
           display: grid;
           grid-template-rows: 0fr;
+          content-visibility: hidden;
           transition: grid-template-rows 550ms ease-in-out, content-visibility 550ms allow-discrete;
         }
 
         .services__client[open]::details-content {
           grid-template-rows: 1fr;
+          content-visibility: visible;
         }
 
         .services__body {

@@ -335,7 +335,7 @@
       border-top: 1px solid var(--hairline);
     }
 
-    .services__client summary {
+    .services__client button {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -343,16 +343,22 @@
       min-height: 48px;
       padding-block: 0.6rem;
       list-style: none;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       cursor: pointer;
     }
 
-    .services__client summary::-webkit-details-marker {
+    .services__client button::-webkit-details-marker {
       display: none;
     }
 
-    .services__client summary:focus-visible {
+    .services__client button:focus-visible {
       outline: 2px solid currentColor;
       outline-offset: 2px;
     }
@@ -376,7 +382,7 @@
       transform: rotate(90deg);
     }
 
-    .services__client[open] .services__indicator::after {
+    .services__client.is-open .services__indicator::after {
       display: none;
     }
 
@@ -385,24 +391,34 @@
       padding: 0 1.75rem 1rem 0;
     }
 
+    .services__body {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+    }
+
+    .services__client.is-open .services__body {
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+
+    .services__body > p {
+      min-height: 0;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .services__body > p > span {
+      display: block;
+      padding: 0 1.75rem 1rem 0;
+    }
+
     @media (prefers-reduced-motion: no-preference) {
-      @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
-        .services__client::details-content {
-          display: grid;
-          grid-template-rows: 0fr;
-          content-visibility: hidden;
-          transition: grid-template-rows 550ms ease-in-out, content-visibility 550ms allow-discrete;
-        }
-
-        .services__client[open]::details-content {
-          grid-template-rows: 1fr;
-          content-visibility: visible;
-        }
-
-        .services__body {
-          min-height: 0;
-          overflow: hidden;
-        }
+      .services__body {
+        transition: grid-template-rows 550ms ease-in-out, visibility 0s linear 550ms;
+      }
+      .services__client.is-open .services__body {
+        transition: grid-template-rows 550ms ease-in-out, visibility 0s;
       }
     }
 
@@ -494,26 +510,26 @@
     <h1 class="services__heading" id="servicesHeading">What We Do</h1>
 
     <div class="services__clients">
-      <details class="services__client" name="services-client" open>
-        <summary>Businesses<span class="services__indicator" aria-hidden="true"></span></summary>
-        <div class="services__body">
-          <p>We help businesses manage energy costs and improve resilience through energy procurement, generation, storage, low-carbon heat and EV charging.</p>
+      <div class="services__client is-open">
+        <button type="button" aria-expanded="true" aria-controls="service-body-1">Businesses<span class="services__indicator" aria-hidden="true"></span></button>
+        <div class="services__body" id="service-body-1">
+          <p><span>We help businesses manage energy costs and improve resilience through energy procurement, generation, storage, low-carbon heat and EV charging.</span></p>
         </div>
-      </details>
+      </div>
 
-      <details class="services__client" name="services-client">
-        <summary>Property Owners<span class="services__indicator" aria-hidden="true"></span></summary>
-        <div class="services__body">
-          <p>We help property owners add energy infrastructure, supply power to tenants and develop generation and storage projects across buildings, estates and land.</p>
+      <div class="services__client">
+        <button type="button" aria-expanded="false" aria-controls="service-body-2">Property Owners<span class="services__indicator" aria-hidden="true"></span></button>
+        <div class="services__body" id="service-body-2">
+          <p><span>We help property owners add energy infrastructure, supply power to tenants and develop generation and storage projects across buildings, estates and land.</span></p>
         </div>
-      </details>
+      </div>
 
-      <details class="services__client" name="services-client">
-        <summary>Investors<span class="services__indicator" aria-hidden="true"></span></summary>
-        <div class="services__body">
-          <p>We originate energy infrastructure investments, assess project economics and help structure offtake, financing and partnerships.</p>
+      <div class="services__client">
+        <button type="button" aria-expanded="false" aria-controls="service-body-3">Investors<span class="services__indicator" aria-hidden="true"></span></button>
+        <div class="services__body" id="service-body-3">
+          <p><span>We originate energy infrastructure investments, assess project economics and help structure offtake, financing and partnerships.</span></p>
         </div>
-      </details>
+      </div>
     </div>
   </section>
     </div>
@@ -662,6 +678,18 @@
     setInterval(updateLondonTime, 1000);
   </script>
   <script>
+    const serviceButtons = document.querySelectorAll('.services__client button');
+    for (const button of serviceButtons) {
+      button.addEventListener('click', () => {
+        const shouldOpen = button.getAttribute('aria-expanded') !== 'true';
+        for (const other of serviceButtons) {
+          const open = other === button && shouldOpen;
+          other.setAttribute('aria-expanded', String(open));
+          other.closest('.services__client').classList.toggle('is-open', open);
+        }
+      });
+    }
+
     const panels = new Map(
       Array.from(document.querySelectorAll('.home-panel'), panel => [panel.id.slice(6), panel])
     );
